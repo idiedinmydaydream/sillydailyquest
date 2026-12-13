@@ -1,0 +1,158 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Daily style slot</title>
+<meta name="claude:search" content="A slot machine style picker for daily design challenges. Press the button and a list of 29 design aesthetics spins and lands on one at random. It looks like a retro desktop software window. Also called a style randomizer, roulette or prompt generator.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one retro window, centered: title bar, one list, Press button, status line */
+:root{
+  color-scheme:light;
+  --desk:#f4f4f2; --face:#ece9d8; --paper:#fff; --ink:#0a0a0a; --muted:#6b695e;
+  --hi:#fff; --lo:#8d8a7c; --edge:#3f3d36; --title-a:#0a4fd1; --title-b:#2f8ef7;
+  --font:Arial,Helvetica,"Liberation Sans",sans-serif;
+  --row:34px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--desk);color:var(--ink);font-family:var(--font);display:grid;place-items:center;
+  padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.win{width:100%;max-width:440px;background:var(--face);border:1px solid var(--edge);
+  box-shadow:inset 1px 1px 0 var(--hi),inset -1px -1px 0 var(--lo),0 8px 24px rgba(0,0,0,.14)}
+.bar{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 10px;margin:3px;color:#fff;
+  background:linear-gradient(90deg,var(--title-a),var(--title-b))}
+.bar svg{flex:none}
+h1{margin:0;font-size:17px;flex:1;min-width:0}
+.x{width:24px;height:22px;display:grid;place-items:center;background:var(--face);color:var(--ink);
+  font-weight:700;font-size:15px;line-height:1;box-shadow:inset 1px 1px 0 var(--hi),inset -1px -1px 0 var(--edge)}
+main{padding:14px 16px 10px}
+.head{background:var(--face);font-weight:700;font-size:15px;padding:6px 8px;
+  box-shadow:inset 1px 1px 0 var(--hi),inset -1px -1px 0 var(--edge)}
+.list{display:flex;background:var(--paper);margin-top:3px;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
+.reel{position:relative;flex:1;min-width:0;height:calc(var(--row) * 9);overflow:hidden;isolation:isolate;background:var(--paper)}
+.item{position:absolute;left:0;right:0;top:0;height:var(--row);line-height:var(--row);padding:0 10px;
+  font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;will-change:transform}
+/* white band in difference mode turns the row under it black with white text */
+.band{position:absolute;left:0;right:0;top:calc(var(--row) * 4);height:var(--row);background:#fff;mix-blend-mode:difference;pointer-events:none}
+.band.flash{animation:flash .18s steps(1) 4 alternate}
+@keyframes flash{50%{opacity:0}}
+.scroll{width:22px;display:flex;flex-direction:column;background:#f7f6ef;border-left:1px solid var(--lo)}
+.arrow{height:22px;flex:none;padding:0;border:0;background:var(--face);color:var(--ink);font-size:10px;cursor:pointer;
+  box-shadow:inset 1px 1px 0 var(--hi),inset -1px -1px 0 var(--edge)}
+.track{position:relative;flex:1}
+.thumb{position:absolute;left:0;right:0;top:0;height:34px;background:var(--face);
+  box-shadow:inset 1px 1px 0 var(--hi),inset -1px -1px 0 var(--edge)}
+.actions{display:flex;justify-content:center;padding:18px 0 14px}
+.press{font:400 19px var(--font);color:var(--ink);background:var(--face);border:1px solid var(--edge);
+  padding:11px 0;width:170px;cursor:pointer;box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 var(--lo);touch-action:manipulation}
+.press:active,.press[aria-disabled="true"]{box-shadow:inset 2px 2px 0 var(--lo),inset -2px -2px 0 var(--hi);padding:12px 0 10px}
+.press:focus-visible,.arrow:focus-visible{outline:1px dotted var(--ink);outline-offset:-6px}
+.busy,.busy .press,.busy .arrow{cursor:progress}
+footer{display:flex;justify-content:space-between;gap:12px;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+footer span:last-child{text-align:right}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+
+<div class="win" id="win">
+  <div class="bar">
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="14" fill="#ece9d8" stroke="#111"/><path d="M4 5h8M4 8h8M4 11h5" stroke="#111" stroke-width="1.5" fill="none"/></svg>
+    <h1>Daily Design Challenge</h1>
+    <span class="x" aria-hidden="true">&#10005;</span>
+  </div>
+  <main>
+    <div class="head">Aesthetic</div>
+    <div class="list">
+      <div class="reel" id="reel" aria-hidden="true"><div class="band" id="band"></div></div>
+      <div class="scroll">
+        <button class="arrow" id="up" type="button" aria-label="Previous style">&#9650;</button>
+        <div class="track" id="track"><div class="thumb" id="thumb"></div></div>
+        <button class="arrow" id="down" type="button" aria-label="Next style">&#9660;</button>
+      </div>
+    </div>
+    <div class="actions"><button class="press" id="press" type="button">Press</button></div>
+    <footer><span>One style a day</span><span id="status">29 styles loaded</span></footer>
+    <div class="sr" id="live" aria-live="polite"></div>
+  </main>
+</div>
+
+<script>
+const STYLES = [
+  "Divine machinery","Art nouveau","Neo folk","Asia kitsch","2ds graphic","Frutiger aero",
+  "Technical futurism","Tactile analog","Doodle","Angelcore","Experimental design","Rave posters",
+  "Hand drawn typography","Minimal editorial","Desktopcore","Gradients","3D typography",
+  "Japan 2000s magazines","Victorian Gothic","Doomcore","Illustration","Bauhaus","Swiss",
+  "Mid-century modern","Gorpcore","Balletcore","Indie Sleaze","Retro pop","Heisei Retro"
+];
+const N = STYLES.length, ROW = 34;
+const $ = id => document.getElementById(id);
+const reel = $('reel'), band = $('band'), press = $('press'), status = $('status');
+const mod = (a, n) => ((a % n) + n) % n;
+const rows = Array.from({length: 11}, () => {
+  const el = document.createElement('div');
+  el.className = 'item';
+  reel.insertBefore(el, band);
+  return el;
+});
+let pos = Math.floor(Math.random() * N);
+let spinning = false;
+
+function render(p){
+  const base = Math.floor(p), frac = p - base;
+  rows.forEach((el, k) => {
+    el.textContent = STYLES[mod(base + k - 5, N)];
+    el.style.transform = `translateY(${(k - 1 - frac) * ROW}px)`;
+  });
+  const room = $('track').clientHeight - $('thumb').offsetHeight;
+  $('thumb').style.transform = `translateY(${mod(p, N) / N * room}px)`;
+}
+
+function tween(from, to, ms, ease){
+  return new Promise(done => {
+    const t0 = performance.now();
+    (function frame(now){
+      const t = Math.min(1, Math.max(0, (now - t0) / ms));
+      pos = from + (to - from) * ease(t);
+      render(pos);
+      t < 1 ? requestAnimationFrame(frame) : done();
+    })(t0);
+  });
+}
+
+async function spin(){
+  if (spinning) return;
+  spinning = true;
+  press.setAttribute('aria-disabled', 'true');
+  $('win').classList.add('busy');
+  band.classList.remove('flash');
+  status.textContent = 'Generating...';
+
+  // any style except the one already showing
+  const current = mod(Math.round(pos), N);
+  const pick = mod(current + 1 + Math.floor(Math.random() * (N - 1)), N);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const target = Math.round(pos) + (calm ? 0 : N * 3) + mod(pick - current, N);
+
+  await tween(pos, target + .35, calm ? 500 : 3600, t => 1 - Math.pow(1 - t, 3.4));
+  await tween(pos, target, 260, t => t * t * (3 - 2 * t));
+
+  pos = pick;
+  render(pos);
+  status.textContent = 'Today: ' + STYLES[pick];
+  $('live').textContent = 'Your style is ' + STYLES[pick];
+  if (!calm) band.classList.add('flash');
+  press.removeAttribute('aria-disabled');
+  $('win').classList.remove('busy');
+  spinning = false;
+}
+
+function step(d){
+  if (spinning) return;
+  pos = mod(Math.round(pos) + d, N);
+  render(pos);
+}
+
+press.addEventListener('click', spin);
+$('up').addEventListener('click', () => step(-1));
+$('down').addEventListener('click', () => step(1));
+render(pos);
+</script>
+
+</body></html>
